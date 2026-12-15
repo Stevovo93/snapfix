@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+    <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Snap and Fix</title>
+     <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <h1>Welcome to SNAP and FIX</h1>
+        <p>Snap and Fix helps you keep track of the equipment in your property. Take a photo, save the details, and get reminders when something needs a service.</p>
+        <div>
+            <label for="equipment-name">Equipment name</label>
+            <input id="equipment-name" type="text">
+        </div>
+        <div>
+            <label for="model-number">Model number</label>
+            <input id="model-number" type="text">
+        </div>
+        <div>
+            <label for="install-date">Install date</label>
+            <input id="install-date" type="date">
+        </div>
+        <div>
+            <label for="photo">Photo</label>
+            <input id="photo" type="file" accept="image/*" capture="environment">
+            <img id="photo-preview" width="200">
+        </div>
+        <button id="save-button">Snap</button>
+        <h2>equipment</h2>
+        <ul id="equipment-list"></ul>
+        <script src="app.js"></script>
+    </body>
+</html>
