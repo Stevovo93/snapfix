@@ -67,3 +67,18 @@ saveServiceButton.addEventListener("click", function(){
     serviceNotesBox.value = "";
     costBox.value = "";
 });
+
+// find a fix video
+const problemBox = document.getElementById("problem");
+const videoButton = document.getElementById("find-videos");
+
+videoButton.addEventListener("click", function(){
+    const chosen = equipmentlist[equipmentSelect.value];
+    if(!chosen){
+        alert("Please add some equipment first");
+        return;
+    }
+    const search = chosen.name + " " + chosen.modelNumber + " " + problemBox.value;
+    const address = "https://www.youtube.com/results?search_query=" + encodeURIComponent(search);
+    window.open(address, "_blank");
+});
