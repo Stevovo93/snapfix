@@ -82,3 +82,22 @@ videoButton.addEventListener("click", function(){
     const address = "https://www.youtube.com/results?search_query=" + encodeURIComponent(search);
     window.open(address, "_blank");
 });
+
+//find user manual
+const manualButton = document.getElementById("find-manual");
+manualButton.addEventListener("click", function(){
+    const chosen = equipmentlist[equipmentSelect.value];
+    if(!chosen){
+        alert("Please add some equipment first");
+        return;
+    }
+    const model = chosen.modelNumber.replace("#", ""); // Remove the '#' character from the model number
+    let search;
+    if (model === "" || model.toLowerCase() === "unknown") {
+        search = chosen.name + " user manual filetype:pdf";
+    } else {
+        search = model + " user manual filetype:pdf";
+    }
+    const address = "https://www.google.com/search?q=" + encodeURIComponent(search);
+    window.open(address, "_blank");
+});

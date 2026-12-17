@@ -39,13 +39,9 @@ showList(); // Display the list when the page loads
 
 saveButton.addEventListener("click", function() {
 
-    //empty boxes check
+    //empty boxes check (model number is optional)
     if(nameBox.value === ""){
         alert("Please enter the equipment name.");
-        return;
-    }
-    if(modelNumberBox.value === ""){
-        alert("Please enter the model number.");
         return;
     }
     if(installDateBox.value === ""){
@@ -57,7 +53,7 @@ saveButton.addEventListener("click", function() {
     // card from the boxes
     const equipment = {
         name: nameBox.value,
-        modelNumber: modelNumberBox.value,
+        modelNumber: modelNumberBox.value || "unknown", // Use "unknown" if no model number was typed
         installDate: installDateBox.value,
         photo: photoData // Store the photo data in the equipment object
     };
