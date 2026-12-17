@@ -89,3 +89,29 @@ li button {
   padding: 18px;
   border-radius: 12px 28px 28px 12px;
 }
+/* Photo box: dashed outline so it looks like a drop zone */
+input[type="file"] {
+  border: 2px dashed #88888888;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+/* The "Choose File" button inside it */
+input[type="file"]::file-selector-button {
+  background-color: #1f4e79;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 16px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+/* Help buttons: blue outline, full width */
+#find-videos, #find-manual {
+  width: 100%;
+  background-color: transparent;
+  color: #3b82c4;
+  border: 2px solid #3b82c4;
+  margin-bottom: 10px;
+}

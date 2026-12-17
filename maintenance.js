@@ -95,7 +95,7 @@ videoButton.addEventListener("click", function(){
         return;
     }
     const search = chosen.name + " " + chosen.modelNumber + " " + problemBox.value;
-    const address = "https://www.youtube.com/results?search_query=" + encodeURIComponent(search);
+    const address = "https://www.google.com/search?q=" + encodeURIComponent(search);
     window.open(address, "_blank");
 });
 
