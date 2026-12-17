@@ -1,0 +1,69 @@
+const equipmentlist = JSON.parse(localStorage.getItem("equipmentlist")) || [];
+const equipmentSelect = document.getElementById("equipment-select");
+
+// fill the drop-down
+equipmentlist.forEach(function(item, index){
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = item.name + " (" + item.modelNumber + ")";
+    equipmentSelect.appendChild(option);
+});
+
+// show the service history
+const historyArea = document.getElementById("service-history");
+
+function showHistory() {
+    historyArea.innerHTML = "";
+    const chosen = equipmentlist[equipmentSelect.value];
+    if (!chosen || !chosen.services) {
+        return;
+    }
+    chosen.services.forEach(function(service) {
+        const row = document.createElement("li");
+        row.textContent = service.date + " - " + service.notes + " - cost: " + service.cost;
+        historyArea.appendChild(row);
+    });
+}
+
+showHistory();
+equipmentSelect.addEventListener("change", showHistory);
+
+
+// save a service
+const serviceDateBox = document.getElementById("service-date");
+const serviceNotesBox = document.getElementById("service-notes");
+const costBox = document.getElementById("cost");
+const saveServiceButton = document.getElementById("save-service");
+
+saveServiceButton.addEventListener("click", function(){
+    if (serviceNotesBox.value === ""){
+        alert("Please say what was done during the service");
+        return;
+    }
+
+    const chosen = equipmentlist[equipmentSelect.value];
+
+    if (!chosen) {
+        alert("Please add some equipment first");
+        return;
+    }
+
+    const service = {
+        date: serviceDateBox.value,
+        notes: serviceNotesBox.value,
+        cost: costBox.value
+    };
+
+    if (!chosen.services){
+        chosen.services = [];
+    }
+    chosen.services.push(service);
+
+    localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist));
+    alert("Service saved for " + chosen.name);
+    showHistory();   //show the new service straight away
+
+    serviceDateBox.value = "";
+    serviceNotesBox.value = "";
+    costBox.value = "";
+});

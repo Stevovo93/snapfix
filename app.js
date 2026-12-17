@@ -21,6 +21,9 @@ function showList() {
         const deleteButton = document.createElement("button"); // Create a delete button for each equipment
         deleteButton.textContent = "Delete"; // Set the button text
         deleteButton.addEventListener("click", function() {
+            if (!confirm("Delete "+ item.name + " and its service history?")) {
+                return; // Exit if the user cancels the deletion
+            }
             equipmentlist.splice(index, 1); // Remove the equipment from the array
             localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // Update local storage
             showList(); // Update the displayed list

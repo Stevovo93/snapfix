@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Maintenance - Snap and Fix</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <h1>Maintenance</h1>
+        <a href="index.html">Back to my equipment</a>
+        <div>
+            <label for="equipment-select">Equipment</label>
+            <select id="equipment-select"></select>
+        </div>
+        <div>
+            <label for="service-date">Service date</label>
+            <input id="service-date" type="date">
+        </div>
+        <div>
+            <label for="service-notes">Service notes</label>
+            <input id="service-notes" type="text">
+        </div>
+        <div>
+            <label for="cost">Cost</label>
+            <input id="cost" type="number">
+        </div>
+        <button id="save-service">Save Service Record</button>
+        <h2>Service history</h2>
+        <ul id="service-history"></ul>
+        <script src="maintenance.js"></script>
+    </body>
+</html>
