@@ -1,6 +1,19 @@
 :root {
   color-scheme: light dark;
-  div {
+}
+
+body {
+  font-family: Arial, sans-serif;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1, h2 {
+  color: #3b82c4;
+}
+
+div {
   margin-bottom: 14px;
 }
 
@@ -22,4 +35,47 @@ button {
   font-size: 16px;
   border-radius: 8px;
 }
+
+#save-button, #save-service {
+  width: 100%;
+  background-color: #1f4e79;
+  color: white;
+  border: none;
+}
+
+/* the page links, styled as outlined pill buttons (NEW) */
+a {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  border: 1px solid #3b82c4;
+  border-radius: 20px;
+  color: #3b82c4;
+  text-decoration: none;
+}
+
+ul {
+  padding: 0;
+}
+
+li {
+  list-style: none;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid #88888855;
+  border-radius: 10px;
+}
+
+li img {
+  display: block;
+  margin: 8px 0;
+  border-radius: 6px;
+}
+
+li button {
+  margin-left: 10px;
+  padding: 6px 12px;
+  background-color: #b03a2e;
+  color: white;
+  border: none;
 }

@@ -16,6 +16,7 @@ function showHistory() {
     historyArea.innerHTML = "";
     const chosen = equipmentlist[equipmentSelect.value];
     if (!chosen || !chosen.services) {
+        historyArea.textContent = "No service logged yet.";
         return;
     }
     chosen.services.forEach(function(service) {
