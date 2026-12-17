@@ -79,3 +79,13 @@ li button {
   color: white;
   border: none;
 }
+
+/* the big yellow Snap button, like a service tag */
+#save-button {
+  background-color: #ffcc1f;
+  color: #1b1d1a;
+  font-size: 22px;
+  font-weight: bold;
+  padding: 18px;
+  border-radius: 12px 28px 28px 12px;
+}

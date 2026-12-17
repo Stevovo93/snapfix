@@ -8,7 +8,22 @@ equipmentlist.forEach(function(item, index){
     option.textContent = item.name + " (" + item.modelNumber + ")";
     equipmentSelect.appendChild(option);
 });
+// show the photo of the chosen equipment
+const equipmentPhoto = document.getElementById("equipment-photo");
 
+function showPhoto() {
+    const chosen = equipmentlist[equipmentSelect.value];
+    if (chosen && chosen.photo) {
+        equipmentPhoto.src = chosen.photo;
+        equipmentPhoto.style.display = "block";
+    } else {
+        equipmentPhoto.removeAttribute("src");
+        equipmentPhoto.style.display = "none";
+    }
+}
+
+showPhoto();
+equipmentSelect.addEventListener("change", showPhoto);
 // show the service history
 const historyArea = document.getElementById("service-history");
 
