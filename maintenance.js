@@ -94,10 +94,15 @@ manualButton.addEventListener("click", function(){
     const model = chosen.modelNumber.replace("#", ""); // Remove the '#' character from the model number
     let search;
     if (model === "" || model.toLowerCase() === "unknown") {
-        search = chosen.name + " user manual filetype:pdf";
+        search = chosen.name + " user manual";
     } else {
         search = model + " user manual filetype:pdf";
     }
     const address = "https://www.google.com/search?q=" + encodeURIComponent(search);
     window.open(address, "_blank");
 });
+
+// switch on offline mode
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+}

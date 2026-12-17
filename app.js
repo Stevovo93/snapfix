@@ -105,3 +105,7 @@ photoBox.addEventListener("change", function() {
     };
     reader.readAsDataURL(file); // Read the selected file as a data URL
 });
+// switch on offline mode
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+}
