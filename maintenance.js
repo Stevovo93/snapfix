@@ -43,13 +43,32 @@ equipmentSelect.addEventListener("change", showPhoto); // and again whenever a d
  
 // ----- 4. SHOW THE SERVICE HISTORY -----
 const historyArea = document.getElementById("service-history"); // the list under "Service history"
-const nextDueText = document.getElementById("next-due"); // the "Next service due" text 
+const nextDueText = document.getElementById("next-due"); // the "Next service due" text
+ 
+// work out how far away a date is, in plain words
+function dueText(dateText) {
+    const due = new Date(dateText + "T00:00"); // the due date, at midnight
+    const today = new Date(); // right now
+    today.setHours(0, 0, 0, 0); // move "today" back to midnight too, so we only compare days
+    const days = Math.round((due - today) / 86400000); // 86400000 = milliseconds in one day
+ 
+    if (days > 1) {
+        return "due in " + days + " days";
+    } else if (days === 1) {
+        return "due tomorrow";
+    } else if (days === 0) {
+        return "due TODAY";
+    } else {
+        return "OVERDUE by " + (-days) + " days";
+    }
+}
+ 
 function showHistory() {
     historyArea.innerHTML = ""; // wipe the old history first
     const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
-        // show the next service date for this item (or nothing if there isn't one)
+    // show the next service date for this item (or nothing if there isn't one)
     if (chosen && chosen.nextService) {
-        nextDueText.textContent = "Next service due: " + chosen.nextService;
+        nextDueText.textContent = "Next service " + dueText(chosen.nextService);
     } else {
         nextDueText.textContent = "";
     }
@@ -71,6 +90,15 @@ function showHistory() {
                 return; // they pressed Cancel, so stop
             }
             chosen.services.splice(index, 1); // remove 1 service at this position
+ 
+            // use the next date from the newest service that's left (or remove it)
+            const last = chosen.services[chosen.services.length - 1];
+            if (last && last.next) {
+                chosen.nextService = last.next;
+            } else {
+                delete chosen.nextService;
+            }
+ 
             localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything
             showHistory(); // redraw the history
         });
@@ -110,7 +138,8 @@ saveServiceButton.addEventListener("click", function(){
     const service = {
         date: serviceDateBox.value,
         notes: serviceNotesBox.value,
-        cost: costBox.value
+        cost: costBox.value,
+        next: nextServiceBox.value // this service's next due date
     };
  
     // the first time an item is serviced it has no services list yet, so make an empty one
@@ -120,9 +149,11 @@ saveServiceButton.addEventListener("click", function(){
     chosen.services.push(service); // add this service to that item's list
  
     // if a next service date was picked, remember it on the equipment
-    if (nextServiceBox.value !== "") {            
-        chosen.nextService = nextServiceBox.value; 
-    }                                              
+    if (nextServiceBox.value !== "") {
+        chosen.nextService = nextServiceBox.value; // save the new due date
+    } else {
+        delete chosen.nextService; // no new date, so remove the old reminder (it's been done)
+    }
  
     localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything (as text)
     alert("Service saved for " + chosen.name); // tell the user it worked
