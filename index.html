@@ -1,37 +1,49 @@
 <!DOCTYPE html>
+<!-- index.html - the main page: add new equipment and see your list -->
+<!-- (In HTML, notes go between these arrow marks instead of // ) -->
 <html>
+    <!-- HEAD: settings the user doesn't see -->
     <head>
-     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <title>Snap and Fix</title>
-     <link rel="stylesheet" href="styles.css">
-     <link rel="manifest" href="manifest.json">
-     <meta name="theme-color" content="#1f4e79">
+     <meta charset="UTF-8"> <!-- lets the page show any letters and symbols -->
+     <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- makes it fit phone screens -->
+     <title>Snap and Fix</title> <!-- the name on the browser tab -->
+     <link rel="stylesheet" href="styles.css"> <!-- use our styles file for the looks -->
+     <link rel="manifest" href="manifest.json"> <!-- app name and icon, so it can install on a phone -->
+     <meta name="theme-color" content="#1f4e79"> <!-- colour of the phone's top bar -->
     </head>
+
+    <!-- BODY: everything the user sees -->
     <body>
-        <h1>Welcome to SNAP and FIX</h1>
+        <h1>Welcome to SNAP and FIX</h1> <!-- big main heading -->
         <p>Snap and Fix helps you keep track of the equipment in your property. Take a photo, save the details, and get reminders when something needs a service.</p>
-        <a href="maintenance.html">Go to maintenance</a>
+        <a href="maintenance.html">Go to maintenance</a> <!-- link to the other page -->
+
+        <!-- THE FORM: each div is one row (a label + a box) -->
+        <!-- the label's "for" matches the box's "id", so tapping the label selects the box -->
         <div>
             <label for="equipment-name">Equipment name</label>
-            <input id="equipment-name" type="text">
+            <input id="equipment-name" type="text"> <!-- text box -->
         </div>
         <div>
             <label for="model-number">Model number</label>
-            <input id="model-number" type="text">
+            <input id="model-number" type="text"> <!-- text box (optional) -->
         </div>
         <div>
             <label for="install-date">Install date</label>
-            <input id="install-date" type="date">
+            <input id="install-date" type="date"> <!-- date picker -->
         </div>
         <div>
             <label for="photo">Photo</label>
-            <input id="photo" type="file" accept="image/*">
-            <img id="photo-preview" width="200">
+            <input id="photo" type="file" accept="image/*"> <!-- photo picker: camera OR gallery -->
+            <img id="photo-preview" width="200"> <!-- shows the photo once picked -->
         </div>
-        <button id="save-button">Snap</button>
+        <button id="save-button">Snap</button> <!-- the yellow save button (app.js listens to it) -->
+
+        <!-- THE LIST: app.js fills this with one card per piece of equipment -->
         <h2>Equipment</h2>
         <ul id="equipment-list"></ul>
+
+        <!-- load the JavaScript last, so all the boxes above already exist -->
         <script src="app.js"></script>
     </body>
 </html>

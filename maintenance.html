@@ -1,47 +1,61 @@
 <!DOCTYPE html>
+<!-- maintenance.html - pick equipment, log services, and get help -->
 <html>
+    <!-- HEAD: settings the user doesn't see -->
     <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Maintenance - Snap and Fix</title>
-        <link rel="stylesheet" href="styles.css">
-        <link rel="manifest" href="manifest.json">
-        <meta name="theme-color" content="#1f4e79">
+        <meta charset="UTF-8"> <!-- lets the page show any letters and symbols -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- makes it fit phone screens -->
+        <title>Maintenance - Snap and Fix</title> <!-- the name on the browser tab -->
+        <link rel="stylesheet" href="styles.css"> <!-- same styles file as the main page -->
+        <link rel="manifest" href="manifest.json"> <!-- app name and icon -->
+        <meta name="theme-color" content="#1f4e79"> <!-- colour of the phone's top bar -->
     </head>
+
+    <!-- BODY: everything the user sees -->
     <body>
         <h1>Maintenance</h1>
-        <a href="index.html">Back to my equipment</a>
+        <a href="index.html">Back to my equipment</a> <!-- link back to the main page -->
+
+        <!-- PICK THE EQUIPMENT: maintenance.js fills this drop-down -->
         <div>
             <label for="equipment-select">Equipment</label>
             <select id="equipment-select"></select>
         </div>
-        <img id="equipment-photo" width="200">
+        <img id="equipment-photo" width="200"> <!-- photo of the chosen item (maintenance.js shows/hides it) -->
+
+        <!-- LOG A SERVICE -->
         <div>
             <label for="service-date">Service date</label>
-            <input id="service-date" type="date">
+            <input id="service-date" type="date"> <!-- date picker -->
         </div>
         <div>
             <label for="service-notes">Service notes</label>
-            <input id="service-notes" type="text">
+            <input id="service-notes" type="text"> <!-- what was done (required) -->
         </div>
         <div>
             <label for="cost">Cost</label>
-            <input id="cost" type="number">
+            <input id="cost" type="number"> <!-- numbers only -->
         </div>
         <button id="save-service">Save Service Record</button>
+
+        <!-- HISTORY: maintenance.js fills this with one card per service -->
         <h2>Service history</h2>
         <ul id="service-history"></ul>
+
+        <!-- HELP SECTION -->
         <h2>Need help?</h2>
         <div>
             <label for="problem">What is the problem?</label>
-            <input id="problem" type="text">
+            <input id="problem" type="text"> <!-- e.g. "not draining" -->
         </div>
         <div>
-            <button id="find-videos">Find a fix</button>
+            <button id="find-videos">Find a fix</button> <!-- Google search (id kept from the old YouTube version) -->
         </div>
         <div> 
-            <button id="find-manual">Find user manual</button>
+            <button id="find-manual">Find user manual</button> <!-- Google PDF search -->
         </div>
+
+        <!-- load the JavaScript last, so all the boxes above already exist -->
         <script src="maintenance.js"></script>
     </body>
 </html>

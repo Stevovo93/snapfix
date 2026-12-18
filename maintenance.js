@@ -1,124 +1,159 @@
+// =============================================================
+// maintenance.js - the brain of the Maintenance page
+// It lets you pick equipment, log services, see the history,
+// and search for fixes and manuals.
+// =============================================================
+ 
+ 
+// ----- 1. LOAD THE SAVED EQUIPMENT -----
+// the same list the main page saved (or an empty list if there is none)
 const equipmentlist = JSON.parse(localStorage.getItem("equipmentlist")) || [];
-const equipmentSelect = document.getElementById("equipment-select");
-
-// fill the drop-down
+const equipmentSelect = document.getElementById("equipment-select"); // the drop-down
+ 
+ 
+// ----- 2. FILL THE DROP-DOWN -----
+// one option for every piece of equipment
 equipmentlist.forEach(function(item, index){
-    const option = document.createElement("option");
-    option.value = index;
-    option.textContent = item.name + " (" + item.modelNumber + ")";
-    equipmentSelect.appendChild(option);
+    const option = document.createElement("option"); // make a new choice
+    option.value = index; // hidden number: its position in the list (0, 1, 2 ...)
+    option.textContent = item.name + " (" + item.modelNumber + ")"; // what people see, e.g. Dishwasher (FDPC4221AS)
+    equipmentSelect.appendChild(option); // add it to the drop-down
 });
-// show the photo of the chosen equipment
-const equipmentPhoto = document.getElementById("equipment-photo");
-
+ 
+ 
+// ----- 3. SHOW THE PHOTO OF THE CHOSEN EQUIPMENT -----
+const equipmentPhoto = document.getElementById("equipment-photo"); // the picture under the drop-down
+ 
 function showPhoto() {
+    // equipmentSelect.value is the index of the chosen option,
+    // so this picks that item out of the list
     const chosen = equipmentlist[equipmentSelect.value];
-    if (chosen && chosen.photo) {
-        equipmentPhoto.src = chosen.photo;
-        equipmentPhoto.style.display = "block";
+    if (chosen && chosen.photo) { // && = "and": there is an item AND it has a photo
+        equipmentPhoto.src = chosen.photo; // show its photo
+        equipmentPhoto.style.display = "block"; // make the picture visible
     } else {
-        equipmentPhoto.removeAttribute("src");
-        equipmentPhoto.style.display = "none";
+        equipmentPhoto.removeAttribute("src"); // no photo, so clear it
+        equipmentPhoto.style.display = "none"; // and hide the empty picture
     }
 }
-
-showPhoto();
-equipmentSelect.addEventListener("change", showPhoto);
-// show the service history
-const historyArea = document.getElementById("service-history");
-
+ 
+showPhoto(); // show the photo when the page opens
+equipmentSelect.addEventListener("change", showPhoto); // and again whenever a different item is picked
+ 
+ 
+// ----- 4. SHOW THE SERVICE HISTORY -----
+const historyArea = document.getElementById("service-history"); // the list under "Service history"
+ 
 function showHistory() {
-    historyArea.innerHTML = "";
-    const chosen = equipmentlist[equipmentSelect.value];
+    historyArea.innerHTML = ""; // wipe the old history first
+    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
+    // ! = "not". If there's no item, or it has no services yet, say so and stop.
     if (!chosen || !chosen.services) {
         historyArea.textContent = "No service logged yet.";
         return;
     }
+    // one card for every service
     chosen.services.forEach(function(service) {
-        const row = document.createElement("li");
-        row.textContent = service.date + " - " + service.notes + " - cost: " + service.cost;
-        historyArea.appendChild(row);
+        const row = document.createElement("li"); // make a new card
+        row.textContent = service.date + " - " + service.notes + " - cost: " + service.cost; // write the details
+        historyArea.appendChild(row); // put it on the page
     });
 }
-
-showHistory();
-equipmentSelect.addEventListener("change", showHistory);
-
-
-// save a service
-const serviceDateBox = document.getElementById("service-date");
-const serviceNotesBox = document.getElementById("service-notes");
-const costBox = document.getElementById("cost");
-const saveServiceButton = document.getElementById("save-service");
-
+ 
+showHistory(); // show the history when the page opens
+equipmentSelect.addEventListener("change", showHistory); // and again whenever a different item is picked
+ 
+ 
+// ----- 5. SAVE A SERVICE -----
+const serviceDateBox = document.getElementById("service-date"); // the "Service date" box
+const serviceNotesBox = document.getElementById("service-notes"); // the "Service notes" box
+const costBox = document.getElementById("cost"); // the "Cost" box
+const saveServiceButton = document.getElementById("save-service"); // the "Save Service Record" button
+ 
 saveServiceButton.addEventListener("click", function(){
+    // notes are required
     if (serviceNotesBox.value === ""){
         alert("Please say what was done during the service");
-        return;
+        return; // stop, don't save
     }
-
-    const chosen = equipmentlist[equipmentSelect.value];
-
+ 
+    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
+ 
+    // no equipment saved yet, so there's nothing to attach the service to
     if (!chosen) {
         alert("Please add some equipment first");
         return;
     }
-
+ 
+    // build one service record from the boxes
     const service = {
         date: serviceDateBox.value,
         notes: serviceNotesBox.value,
         cost: costBox.value
     };
-
+ 
+    // the first time an item is serviced it has no services list yet, so make an empty one
     if (!chosen.services){
         chosen.services = [];
     }
-    chosen.services.push(service);
-
-    localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist));
-    alert("Service saved for " + chosen.name);
-    showHistory();   //show the new service straight away
-
+    chosen.services.push(service); // add this service to that item's list
+ 
+    localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything (as text)
+    alert("Service saved for " + chosen.name); // tell the user it worked
+    showHistory();   // show the new service straight away
+ 
+    // empty the boxes, ready for the next service
     serviceDateBox.value = "";
     serviceNotesBox.value = "";
     costBox.value = "";
 });
-
-// find a fix video
-const problemBox = document.getElementById("problem");
-const videoButton = document.getElementById("find-videos");
-
+ 
+ 
+// ----- 6. "FIND A FIX" BUTTON (Google search) -----
+// (the id is still "find-videos" from when it searched YouTube)
+const problemBox = document.getElementById("problem"); // the "What is the problem?" box
+const videoButton = document.getElementById("find-videos"); // the "Find a fix" button
+ 
 videoButton.addEventListener("click", function(){
-    const chosen = equipmentlist[equipmentSelect.value];
+    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
     if(!chosen){
         alert("Please add some equipment first");
         return;
     }
+    // what to search for: name + model + problem, e.g. "Dishwasher FDPC4221AS not draining"
     const search = chosen.name + " " + chosen.modelNumber + " " + problemBox.value;
+    // encodeURIComponent makes spaces and symbols safe to put in a web address
     const address = "https://www.google.com/search?q=" + encodeURIComponent(search);
-    window.open(address, "_blank");
+    window.open(address, "_blank"); // open it in a new tab
 });
-
-//find user manual
-const manualButton = document.getElementById("find-manual");
+ 
+ 
+// ----- 7. "FIND USER MANUAL" BUTTON (Google PDF search) -----
+const manualButton = document.getElementById("find-manual"); // the "Find user manual" button
 manualButton.addEventListener("click", function(){
-    const chosen = equipmentlist[equipmentSelect.value];
+    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
     if(!chosen){
         alert("Please add some equipment first");
         return;
     }
-    const model = chosen.modelNumber.replace("#", ""); // Remove the '#' character from the model number
-    let search;
+    const model = chosen.modelNumber.replace("#", ""); // remove a "#" from the model number (it confuses Google)
+    let search; // let, because we fill it in below
+    // || = "or". No model number? Search by name instead.
     if (model === "" || model.toLowerCase() === "unknown") {
         search = chosen.name + " user manual";
     } else {
+        // filetype:pdf tells Google to only show PDF files
         search = model + " user manual filetype:pdf";
     }
-    const address = "https://www.google.com/search?q=" + encodeURIComponent(search);
-    window.open(address, "_blank");
+    const address = "https://www.google.com/search?q=" + encodeURIComponent(search); // build the Google address
+    window.open(address, "_blank"); // open it in a new tab
 });
-
-// switch on offline mode
+ 
+ 
+// ----- 8. SWITCH ON OFFLINE MODE -----
+// if this browser supports service workers, start sw.js
+// (sw.js keeps a copy of the app so it works with no signal)
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
 }
+ 

@@ -1,117 +1,141 @@
+/* =============================================================
+   styles.css - the LOOKS of both pages (colours, sizes, shapes)
+   In CSS, notes go between slash-star and star-slash like this.
+   Each rule = WHO to style { what to change }
+   ============================================================= */
+ 
+/* the whole app: follow the phone's light or dark mode */
 :root {
   color-scheme: light dark;
 }
-
+ 
+/* the page itself */
 body {
-  font-family: Arial, sans-serif;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 16px;
+  font-family: Arial, sans-serif; /* the font */
+  max-width: 600px;              /* don't stretch too wide on a big PC screen */
+  margin: 0 auto;                /* centre the page */
+  padding: 16px;                 /* space around the edges */
 }
-
+ 
+/* the headings: blue */
 h1, h2 {
   color: #3b82c4;
 }
-
+ 
+/* every row (div): a gap underneath so rows don't touch */
 div {
   margin-bottom: 14px;
 }
-
+ 
+/* the labels above the boxes */
 label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 4px;
+  display: block;        /* own line, so the box goes underneath */
+  font-weight: bold;     /* bold text */
+  margin-bottom: 4px;    /* small gap above the box */
 }
-
+ 
+/* the typing boxes and the drop-down */
 input, select {
-  width: 100%;
-  padding: 12px;
-  font-size: 16px;
-  box-sizing: border-box;
+  width: 100%;              /* full width */
+  padding: 12px;            /* roomy inside, easy to tap */
+  font-size: 16px;          /* 16px stops phones zooming in when you tap */
+  box-sizing: border-box;   /* include padding in the width, so it doesn't stick out */
 }
-
+ 
+/* every button */
 button {
-  padding: 12px 20px;
+  padding: 12px 20px;   /* roomy, easy to tap */
   font-size: 16px;
-  border-radius: 8px;
+  border-radius: 8px;   /* rounded corners */
 }
-
+ 
+/* the main save buttons: full width and solid blue */
+/* (#name = the element with that id) */
 #save-button, #save-service {
   width: 100%;
   background-color: #1f4e79;
   color: white;
   border: none;
 }
-
-/* the page links, styled as outlined pill buttons (NEW) */
+ 
+/* the page links, styled as outlined pill buttons */
 a {
-  display: inline-block;
+  display: inline-block;      /* lets it have padding like a button */
   margin-bottom: 16px;
   padding: 8px 14px;
-  border: 1px solid #3b82c4;
-  border-radius: 20px;
+  border: 1px solid #3b82c4;  /* thin blue outline */
+  border-radius: 20px;        /* very round = pill shape */
   color: #3b82c4;
-  text-decoration: none;
+  text-decoration: none;      /* no underline */
 }
-
+ 
+/* the lists: no space on the left */
 ul {
   padding: 0;
 }
-
+ 
+/* each list row, styled as a card */
 li {
-  list-style: none;
+  list-style: none;               /* no bullet dots */
   padding: 12px;
-  margin-bottom: 10px;
-  border: 1px solid #88888855;
-  border-radius: 10px;
+  margin-bottom: 10px;            /* gap between cards */
+  border: 1px solid #88888855;    /* faint grey outline */
+  border-radius: 10px;            /* rounded corners */
 }
-
+ 
+/* photos inside the cards */
 li img {
-  display: block;
-  margin: 8px 0;
-  border-radius: 6px;
+  display: block;       /* own line */
+  margin: 8px 0;        /* gap above and below */
+  border-radius: 6px;   /* rounded corners */
 }
-
+ 
+/* buttons inside the cards = the red Delete buttons */
 li button {
   margin-left: 10px;
-  padding: 6px 12px;
-  background-color: #b03a2e;
+  padding: 6px 12px;            /* smaller than the main buttons */
+  background-color: #b03a2e;    /* red */
   color: white;
   border: none;
 }
-
+ 
 /* the big yellow Snap button, like a service tag */
+/* (comes after the blue rule above, so it wins: last rule wins) */
 #save-button {
-  background-color: #ffcc1f;
-  color: #1b1d1a;
+  background-color: #ffcc1f;            /* safety yellow */
+  color: #1b1d1a;                       /* near-black text */
   font-size: 22px;
   font-weight: bold;
   padding: 18px;
-  border-radius: 12px 28px 28px 12px;
+  border-radius: 12px 28px 28px 12px;   /* corners: top-left, top-right, bottom-right, bottom-left */
 }
+ 
 /* Photo box: dashed outline so it looks like a drop zone */
+/* (only inputs whose type is "file") */
 input[type="file"] {
   border: 2px dashed #88888888;
   border-radius: 10px;
   padding: 14px;
 }
-
+ 
 /* The "Choose File" button inside it */
 input[type="file"]::file-selector-button {
-  background-color: #1f4e79;
+  background-color: #1f4e79;  /* blue */
   color: white;
   border: none;
   border-radius: 8px;
   padding: 10px 16px;
   font-size: 16px;
-  margin-right: 12px;
-  cursor: pointer;
+  margin-right: 12px;         /* gap before "No file chosen" */
+  cursor: pointer;            /* hand cursor on PC */
 }
+ 
 /* Help buttons: blue outline, full width */
 #find-videos, #find-manual {
   width: 100%;
-  background-color: transparent;
+  background-color: transparent;  /* see-through background */
   color: #3b82c4;
   border: 2px solid #3b82c4;
   margin-bottom: 10px;
 }
+ 
