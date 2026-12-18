@@ -32,6 +32,22 @@
             <label for="install-date">Install date</label>
             <input id="install-date" type="date"> <!-- date picker -->
         </div>
+        <!-- LOCATION: optional, folded away like "More details" -->
+        <details id="location-details">
+            <summary>Location (optional)</summary>
+            <div>
+                <label for="property">Property / address</label>
+                <input id="property" type="text"> <!-- e.g. 123 Main Street -->
+            </div>
+            <div>
+                <label for="unit">Unit / apartment</label>
+                <input id="unit" type="text"> <!-- e.g. 1C -->
+            </div>
+            <div>
+                <label for="room">Room</label>
+                <input id="room" type="text"> <!-- e.g. Kitchen -->
+            </div>
+        </details>
         <div>
             <label for="photo">Photo</label>
             <input id="photo" type="file" accept="image/*"> <!-- photo picker: camera OR gallery -->
@@ -41,6 +57,7 @@
 
         <!-- THE LIST: app.js fills this with one card per piece of equipment -->
         <h2>Equipment</h2>
+        <input id="search" type="search" placeholder="Search name, model, address, unit, room..."> <!-- filters the list as you type -->
         <ul id="equipment-list"></ul>
 
         <!-- load the JavaScript last, so all the boxes above already exist -->

@@ -11,12 +11,31 @@ const equipmentlist = JSON.parse(localStorage.getItem("equipmentlist")) || [];
 const equipmentSelect = document.getElementById("equipment-select"); // the drop-down
  
  
+// join the location parts that were filled in, e.g. "123 Main Street, 1C, Kitchen"
+function locationText(item) {
+    const parts = [item.property, item.unit, item.room]; // the three location boxes
+    return parts.filter(function(part) {
+        return part; // keep only the ones that aren't empty
+    }).join(", "); // glue them together with a comma
+}
+ 
+// the words shown in the drop-down, e.g. "Dishwasher (FDPC4221AS) - 123 Main Street, 1C"
+function optionText(item) {
+    let text = item.name + " (" + item.modelNumber + ")";
+    const place = locationText(item);
+    if (place) {
+        text += " - " + place;
+    }
+    return text;
+}
+ 
+ 
 // ----- 2. FILL THE DROP-DOWN -----
 // one option for every piece of equipment
 equipmentlist.forEach(function(item, index){
     const option = document.createElement("option"); // make a new choice
     option.value = index; // hidden number: its position in the list (0, 1, 2 ...)
-    option.textContent = item.name + " (" + item.modelNumber + ")"; // what people see, e.g. Dishwasher (FDPC4221AS)
+    option.textContent = optionText(item); // what people see, e.g. Dishwasher (FDPC4221AS) - 123 Main Street, 1C
     equipmentSelect.appendChild(option); // add it to the drop-down
 });
  
@@ -323,6 +342,9 @@ manualButton.addEventListener("click", function(){
 const editNameBox = document.getElementById("edit-name"); // the "Equipment name" edit box
 const editModelBox = document.getElementById("edit-model"); // the "Model number" edit box
 const editDateBox = document.getElementById("edit-date"); // the "Install date" edit box
+const editPropertyBox = document.getElementById("edit-property"); // the location edit boxes
+const editUnitBox = document.getElementById("edit-unit");
+const editRoomBox = document.getElementById("edit-room");
 const saveEditButton = document.getElementById("save-edit"); // the "Save changes" button
  
 // put the chosen item's details into the edit boxes
@@ -334,6 +356,9 @@ function fillEdit() {
     editNameBox.value = chosen.name;
     editModelBox.value = chosen.modelNumber;
     editDateBox.value = chosen.installDate;
+    editPropertyBox.value = chosen.property || ""; // || "" = empty if it has none
+    editUnitBox.value = chosen.unit || "";
+    editRoomBox.value = chosen.room || "";
 }
  
 fillEdit(); // fill the boxes when the page opens
@@ -359,12 +384,15 @@ saveEditButton.addEventListener("click", function(){
     chosen.name = editNameBox.value;
     chosen.modelNumber = editModelBox.value || "unknown"; // "unknown" if the model box is empty
     chosen.installDate = editDateBox.value;
+    chosen.property = editPropertyBox.value;
+    chosen.unit = editUnitBox.value;
+    chosen.room = editRoomBox.value;
  
     localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything
  
     // update the words in the drop-down, so the new name shows straight away
     const option = equipmentSelect.options[equipmentSelect.selectedIndex];
-    option.textContent = chosen.name + " (" + chosen.modelNumber + ")";
+    option.textContent = optionText(chosen);
  
     alert("Changes saved for " + chosen.name); // tell the user it worked
 });

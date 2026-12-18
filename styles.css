@@ -264,3 +264,10 @@ details[open] summary {
   color: white;
 }
  
+ 
+/* the search box above the equipment list */
+#search {
+  margin-bottom: 12px;
+  border-radius: 20px;   /* rounded, so it looks like a search bar */
+}
+ 

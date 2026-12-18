@@ -10,6 +10,9 @@
 const saveButton = document.getElementById("save-button"); // the yellow "Snap" button
 const nameBox = document.getElementById("equipment-name"); // the "Equipment name" box
 const modelNumberBox = document.getElementById("model-number"); // the "Model number" box
+const propertyBox = document.getElementById("property"); // the "Property / address" box
+const unitBox = document.getElementById("unit"); // the "Unit / apartment" box
+const roomBox = document.getElementById("room"); // the "Room" box
 const installDateBox = document.getElementById("install-date"); // the "Install date" box
  
  
@@ -40,17 +43,43 @@ function dueText(dateText) {
 }
  
  
+// join the location parts that were filled in, e.g. "123 Main Street, 1C, Kitchen"
+function locationText(item) {
+    const parts = [item.property, item.unit, item.room]; // the three location boxes
+    return parts.filter(function(part) {
+        return part; // keep only the ones that aren't empty
+    }).join(", "); // glue them together with a comma
+}
+ 
+const searchBox = document.getElementById("search"); // the search box above the list
+ 
+ 
 // ----- 3. SHOW THE LIST OF EQUIPMENT ON THE PAGE -----
 // A function is a set of steps with a name. We can run it any time
 // by writing showList(); - for example after saving or deleting.
 function showList() {
     listArea.innerHTML = ""; // wipe the old list first, so nothing shows twice
+    const search = searchBox.value.toLowerCase(); // what was typed in the search box (small letters)
+    let shown = 0; // how many cards we've shown
  
     // forEach = "do these steps for every item in the list".
     // item = the equipment we are on, index = its position (0, 1, 2 ...)
     equipmentlist.forEach(function(item, index){
+        const place = locationText(item); // e.g. "123 Main Street, 1C, Kitchen" (or "")
+ 
+        // SEARCH: put all the searchable words together, and skip this item if the search isn't in them
+        const allText = (item.name + " " + item.modelNumber + " " + place).toLowerCase();
+        if (!allText.includes(search)) {
+            return; // in a forEach, return = skip to the next item
+        }
+        shown = shown + 1;
+ 
         const row = document.createElement("li"); // make a new card (list row)
-        row.textContent = item.name + " - " + item.modelNumber + " - " + item.installDate; // write the details on the card
+        row.textContent = item.name; // the name first
+        if (place) {
+            row.textContent += " - " + place; // then where it is, if we know
+        }
+        row.textContent += " - " + item.modelNumber + " - " + item.installDate; // then model and install date
         // if a next service date was saved, add it to the card
         if (item.nextService) {
             row.textContent += " - Next service " + dueText(item.nextService);
@@ -71,11 +100,17 @@ function showList() {
  
         listArea.appendChild(row); // put the finished card on the page
     });
+ 
+    // nothing matched the search
+    if (shown === 0 && search !== "") {
+        listArea.textContent = "No equipment matches your search.";
+    }
 }
  
  
  
 showList(); // show the list as soon as the page opens
+searchBox.addEventListener("input", showList); // "input" = every time a letter is typed or removed
  
  
 // ----- 4. WHAT HAPPENS WHEN "SNAP" IS TAPPED -----
@@ -97,6 +132,9 @@ saveButton.addEventListener("click", function() {
         name: nameBox.value,
         modelNumber: modelNumberBox.value || "unknown", // use "unknown" if no model number was typed
         installDate: installDateBox.value,
+        property: propertyBox.value, // location (all optional)
+        unit: unitBox.value,
+        room: roomBox.value,
         photo: photoData // the shrunk photo (empty if none was picked)
     };
     
@@ -110,6 +148,9 @@ saveButton.addEventListener("click", function() {
     nameBox.value = ""; // clear the name box
     modelNumberBox.value = ""; // clear the model number box
     installDateBox.value = ""; // clear the date box
+    propertyBox.value = ""; // clear the location boxes
+    unitBox.value = "";
+    roomBox.value = "";
     photoBox.value = ""; // clear the chosen photo file
     photoPreview.removeAttribute("src"); // hide the preview picture
     photoData = ""; // forget the photo so it isn't used again
