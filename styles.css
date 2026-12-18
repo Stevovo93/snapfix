@@ -138,4 +138,17 @@ input[type="file"]::file-selector-button {
   border: 2px solid #3b82c4;
   margin-bottom: 10px;
 }
- 
+ /* the "Next service due" tag on the maintenance page */
+#next-due {
+  background-color: #ffcc1f;
+  color: #1b1d1a;
+  font-weight: bold;
+  font-size: 18px;
+  padding: 12px 16px;
+  border-radius: 8px 20px 20px 8px;
+}
+
+/* hide the tag when there's no date to show */
+#next-due:empty {
+  display: none;
+}

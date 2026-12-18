@@ -43,20 +43,40 @@ equipmentSelect.addEventListener("change", showPhoto); // and again whenever a d
  
 // ----- 4. SHOW THE SERVICE HISTORY -----
 const historyArea = document.getElementById("service-history"); // the list under "Service history"
- 
+const nextDueText = document.getElementById("next-due"); // the "Next service due" text 
 function showHistory() {
     historyArea.innerHTML = ""; // wipe the old history first
     const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
+        // show the next service date for this item (or nothing if there isn't one)
+    if (chosen && chosen.nextService) {
+        nextDueText.textContent = "Next service due: " + chosen.nextService;
+    } else {
+        nextDueText.textContent = "";
+    }
     // ! = "not". If there's no item, or it has no services yet, say so and stop.
     if (!chosen || !chosen.services) {
         historyArea.textContent = "No service logged yet.";
         return;
     }
     // one card for every service
-    chosen.services.forEach(function(service) {
+    chosen.services.forEach(function(service, index) {
         const row = document.createElement("li"); // make a new card
         row.textContent = service.date + " - " + service.notes + " - cost: " + service.cost; // write the details
-        historyArea.appendChild(row); // put it on the page
+ 
+        // a red Delete button on each service card
+        const deleteButton = document.createElement("button"); // make a button
+        deleteButton.textContent = "Delete"; // the words on the button
+        deleteButton.addEventListener("click", function() {
+            if (!confirm("Delete this service record?")) {
+                return; // they pressed Cancel, so stop
+            }
+            chosen.services.splice(index, 1); // remove 1 service at this position
+            localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything
+            showHistory(); // redraw the history
+        });
+        row.appendChild(deleteButton); // put the button on the card
+ 
+        historyArea.appendChild(row); // put the card on the page
     });
 }
  
@@ -69,6 +89,7 @@ const serviceDateBox = document.getElementById("service-date"); // the "Service 
 const serviceNotesBox = document.getElementById("service-notes"); // the "Service notes" box
 const costBox = document.getElementById("cost"); // the "Cost" box
 const saveServiceButton = document.getElementById("save-service"); // the "Save Service Record" button
+const nextServiceBox = document.getElementById("next-service"); // the "Next service due" box 
  
 saveServiceButton.addEventListener("click", function(){
     // notes are required
@@ -98,6 +119,11 @@ saveServiceButton.addEventListener("click", function(){
     }
     chosen.services.push(service); // add this service to that item's list
  
+    // if a next service date was picked, remember it on the equipment
+    if (nextServiceBox.value !== "") {            
+        chosen.nextService = nextServiceBox.value; 
+    }                                              
+ 
     localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything (as text)
     alert("Service saved for " + chosen.name); // tell the user it worked
     showHistory();   // show the new service straight away
@@ -106,6 +132,7 @@ saveServiceButton.addEventListener("click", function(){
     serviceDateBox.value = "";
     serviceNotesBox.value = "";
     costBox.value = "";
+    nextServiceBox.value = ""; // clear the next service box
 });
  
  

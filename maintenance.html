@@ -22,7 +22,7 @@
             <select id="equipment-select"></select>
         </div>
         <img id="equipment-photo" width="200"> <!-- photo of the chosen item (maintenance.js shows/hides it) -->
-
+        <p id="next-due"></p> <!-- maintenance.js shows the next service date here -->
         <!-- LOG A SERVICE -->
         <div>
             <label for="service-date">Service date</label>
@@ -35,6 +35,10 @@
         <div>
             <label for="cost">Cost</label>
             <input id="cost" type="number"> <!-- numbers only -->
+        </div>
+        <div> 
+            <label for="next-service">Next service due</label>
+            <input id="next-service" type="date"> <!-- when it needs servicing again (optional) -->
         </div>
         <button id="save-service">Save Service Record</button>
 

@@ -33,7 +33,10 @@ function showList() {
     equipmentlist.forEach(function(item, index){
         const row = document.createElement("li"); // make a new card (list row)
         row.textContent = item.name + " - " + item.modelNumber + " - " + item.installDate; // write the details on the card
- 
+        // if a next service date was saved, add it to the card
+        if (item.nextService) {
+            row.textContent += " - Next service: " + item.nextService;
+        }
         // only add a picture if this item has one
         if(item.photo) {
             const thumb = document.createElement("img"); // make a picture element
