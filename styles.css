@@ -387,3 +387,44 @@ summary::-webkit-details-marker {
   font-weight: bold;
 }
  
+ 
+/* ----- "TAKE A PHOTO / CHOOSE A SAVED PHOTO" POP-UP ----- */
+#photo-choice {
+  display: none;               /* hidden until a photo box is tapped */
+  position: fixed;             /* covers the whole screen */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  align-items: center;         /* box in the middle */
+  justify-content: center;
+  padding: 20px;
+}
+.photo-choice-box {
+  background-color: Canvas;    /* the page's own background colour */
+  border: 2px solid #3b82c4;
+  border-radius: 14px;
+  padding: 18px;
+  max-width: 400px;
+  width: 100%;
+}
+.photo-choice-box h3 {
+  margin-top: 0;
+}
+#photo-choice button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+#choice-camera {
+  background-color: #1f4e79;   /* main choice: dark blue like Save */
+  color: white;
+  border: none;
+}
+.choice-outline {
+  background-color: transparent;
+  color: #3b82c4;
+  border: 2px solid #3b82c4;
+}
+ 
