@@ -1,0 +1,13 @@
+# ci.yml - instructions for the GitHub robot (GitHub Actions)
+name: Check my code            # the name you'll see on GitHub
+
+on: push                       # WHEN to run: every time I push code
+
+jobs:
+  check:                       # one job, called "check"
+    runs-on: ubuntu-latest     # WHERE: a free computer that GitHub lends us
+    steps:
+      - name: Get my code
+        uses: actions/checkout@v4    # copy my repo onto the robot's computer
+      - name: Say hello
+        run: echo "Hello from the robot! My files are:" && ls   # print a message and list my files
