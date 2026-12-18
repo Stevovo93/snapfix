@@ -20,6 +20,12 @@ equipmentlist.forEach(function(item, index){
     equipmentSelect.appendChild(option); // add it to the drop-down
 });
  
+// if we came here by tapping a card on the main page, pick that item
+const pickedIndex = window.location.hash.replace("#", ""); // e.g. "#2" becomes "2"
+if (pickedIndex !== "" && equipmentlist[pickedIndex]) {
+    equipmentSelect.value = pickedIndex; // choose it in the drop-down
+}
+ 
  
 // ----- 3. SHOW THE PHOTO OF THE CHOSEN EQUIPMENT -----
 const equipmentPhoto = document.getElementById("equipment-photo"); // the picture under the drop-down
@@ -208,7 +214,25 @@ manualButton.addEventListener("click", function(){
 });
  
  
-// ----- 8. SWITCH ON OFFLINE MODE -----
+// ----- 8. "DELETE THIS EQUIPMENT" BUTTON -----
+const deleteEquipmentButton = document.getElementById("delete-equipment"); // the red Delete button
+deleteEquipmentButton.addEventListener("click", function(){
+    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
+    if(!chosen){
+        alert("There is no equipment to delete");
+        return;
+    }
+    // confirm() shows an OK / Cancel box. If they press Cancel, stop here.
+    if (!confirm("Delete " + chosen.name + " and its service history?")) {
+        return;
+    }
+    equipmentlist.splice(equipmentSelect.value, 1); // remove 1 item at the chosen position
+    localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save the shorter list
+    window.location.href = "index.html"; // go back to the main page
+});
+ 
+ 
+// ----- 9. SWITCH ON OFFLINE MODE -----
 // if this browser supports service workers, start sw.js
 // (sw.js keeps a copy of the app so it works with no signal)
 if ("serviceWorker" in navigator) {

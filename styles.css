@@ -147,8 +147,17 @@ input[type="file"]::file-selector-button {
   padding: 12px 16px;
   border-radius: 8px 20px 20px 8px;
 }
-
+ 
 /* hide the tag when there's no date to show */
 #next-due:empty {
   display: none;
 }
+ 
+/* the "Delete this equipment" button: red, full width */
+#delete-equipment {
+  width: 100%;
+  background-color: #b03a2e;
+  color: white;
+  border: none;
+}
+ 

@@ -21,6 +21,24 @@ const equipmentlist = JSON.parse(localStorage.getItem("equipmentlist")) || [];
  
 const listArea = document.getElementById("equipment-list"); // the empty list under the "Equipment" heading
  
+// work out how far away a date is, in plain words
+function dueText(dateText) {
+    const due = new Date(dateText + "T00:00"); // the due date, at midnight
+    const today = new Date(); // right now
+    today.setHours(0, 0, 0, 0); // move "today" back to midnight too, so we only compare days
+    const days = Math.round((due - today) / 86400000); // 86400000 = milliseconds in one day
+ 
+    if (days > 1) {
+        return "due in " + days + " days";
+    } else if (days === 1) {
+        return "due tomorrow";
+    } else if (days === 0) {
+        return "due TODAY";
+    } else {
+        return "OVERDUE by " + (-days) + " days";
+    }
+}
+ 
  
 // ----- 3. SHOW THE LIST OF EQUIPMENT ON THE PAGE -----
 // A function is a set of steps with a name. We can run it any time
@@ -35,7 +53,7 @@ function showList() {
         row.textContent = item.name + " - " + item.modelNumber + " - " + item.installDate; // write the details on the card
         // if a next service date was saved, add it to the card
         if (item.nextService) {
-            row.textContent += " - Next service: " + item.nextService;
+            row.textContent += " - Next service " + dueText(item.nextService);
         }
         // only add a picture if this item has one
         if(item.photo) {
@@ -45,19 +63,12 @@ function showList() {
             row.appendChild(thumb); // stick the picture onto the card
         }
  
-        // the red Delete button on each card
-        const deleteButton = document.createElement("button"); // make a button
-        deleteButton.textContent = "Delete"; // the words on the button
-        deleteButton.addEventListener("click", function() { // what happens when it is tapped:
-            // confirm() shows an OK / Cancel box. If they press Cancel, stop here.
-            if (!confirm("Delete "+ item.name + " and its service history?")) {
-                return; // return = stop and do nothing more
-            }
-            equipmentlist.splice(index, 1); // splice removes 1 item at this position from the list
-            localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save the shorter list (as text)
-            showList(); // redraw the list so the deleted card disappears
+ 
+        // tap the card to open this item on the Maintenance page
+        row.addEventListener("click", function() {
+            window.location.href = "maintenance.html#" + index; // e.g. maintenance.html#2
         });
-        row.appendChild(deleteButton); // put the Delete button on the card
+ 
         listArea.appendChild(row); // put the finished card on the page
     });
 }
