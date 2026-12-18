@@ -14,6 +14,10 @@ const propertyBox = document.getElementById("property"); // the "Property / addr
 const unitBox = document.getElementById("unit"); // the "Unit / apartment" box
 const roomBox = document.getElementById("room"); // the "Room" box
 const installDateBox = document.getElementById("install-date"); // the "Install date" box
+const limitNote = document.getElementById("limit-note"); // the "3 of 10 free spots used" line above Snap
+ 
+// the free version can hold this many pieces of equipment (Pro has no limit)
+const FREE_LIMIT = 10;
  
  
 // ----- 2. LOAD THE SAVED EQUIPMENT -----
@@ -109,12 +113,32 @@ function showList() {
  
  
  
+// show how many free spots are used, e.g. "3 of 10 free spots used"
+function showLimit() {
+    const used = equipmentlist.length; // how many items are saved
+    if (used >= FREE_LIMIT) {
+        // full: turn the line into a yellow notice
+        limitNote.textContent = "You've used all " + FREE_LIMIT + " free spots. Upgrade to Snap and Fix Pro for unlimited equipment.";
+        limitNote.classList.add("full");
+    } else {
+        limitNote.textContent = used + " of " + FREE_LIMIT + " free spots used";
+        limitNote.classList.remove("full");
+    }
+}
+ 
 showList(); // show the list as soon as the page opens
+showLimit(); // and how many free spots are used
 searchBox.addEventListener("input", showList); // "input" = every time a letter is typed or removed
  
  
 // ----- 4. WHAT HAPPENS WHEN "SNAP" IS TAPPED -----
 saveButton.addEventListener("click", function() {
+ 
+    // the free version is full: don't save, explain why instead
+    if (equipmentlist.length >= FREE_LIMIT) {
+        alert("The free version holds up to " + FREE_LIMIT + " pieces of equipment. Upgrade to Snap and Fix Pro for unlimited equipment.");
+        return; // stop here, don't save
+    }
  
     // check the required boxes are filled in (model number is optional)
     if(nameBox.value === ""){ // === "" means "is empty"
@@ -141,6 +165,7 @@ saveButton.addEventListener("click", function() {
     equipmentlist.push(equipment); // push = add it to the end of the list
     localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save the whole list (as text)
     showList(); // redraw the list so the new card appears
+    showLimit(); // update "X of 10 free spots used"
     // end card from the boxes
  
    

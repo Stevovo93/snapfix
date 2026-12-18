@@ -428,3 +428,19 @@ summary::-webkit-details-marker {
   border: 2px solid #3b82c4;
 }
  
+ 
+/* ----- FREE VERSION LIMIT ("3 of 10 free spots used") ----- */
+#limit-note {
+  font-size: 14px;
+  color: GrayText;             /* soft grey, just for information */
+  margin-bottom: 6px;
+}
+#limit-note.full {
+  /* when all free spots are used: a yellow tag, like "next service" */
+  background-color: #ffcc1f;
+  color: #1b1d1a;
+  font-weight: bold;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+ 
