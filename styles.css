@@ -35,7 +35,7 @@ label {
 }
  
 /* the typing boxes and the drop-down */
-input, select {
+input, select, textarea {
   width: 100%;              /* full width */
   padding: 12px;            /* roomy inside, easy to tap */
   font-size: 16px;          /* 16px stops phones zooming in when you tap */
@@ -159,5 +159,74 @@ input[type="file"]::file-selector-button {
   background-color: #b03a2e;
   color: white;
   border: none;
+}
+ 
+ 
+/* the "Save changes" button on the edit section: blue, full width */
+#save-edit {
+  width: 100%;
+  background-color: #1f4e79;
+  color: white;
+  border: none;
+}
+ 
+/* the "Edit or delete this equipment" fold-out box */
+details {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #88888855;
+  border-radius: 10px;
+}
+ 
+/* the line you tap to open / close it */
+summary {
+  color: #3b82c4;
+  font-weight: bold;
+  cursor: pointer;
+}
+ 
+/* a gap under the title when it is open */
+details[open] summary {
+  margin-bottom: 14px;
+}
+ 
+/* a gap between Save changes and Delete */
+#delete-equipment {
+  margin-top: 10px;
+}
+ 
+/* the hidden service details that open when a service card is tapped */
+.service-info {
+  white-space: pre-line;   /* show each detail on its own line */
+  margin: 10px 0 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #88888855;
+}
+ 
+/* service cards can be tapped, so show a hand cursor on PC */
+#service-history li {
+  cursor: pointer;
+}
+ 
+/* the blue Edit button inside an opened service card */
+/* (a class (.name) beats "li button", so it isn't red) */
+.edit-service {
+  background-color: #1f4e79;
+  margin-left: 0;
+}
+ 
+/* the "Cancel edit" button: hidden until you edit a service */
+#cancel-edit-service {
+  display: none;
+  width: 100%;
+  margin-top: 10px;
+  background-color: transparent;
+  color: #3b82c4;
+  border: 2px solid #3b82c4;
+}
+ 
+/* the details text inside an opened service card */
+.service-info p {
+  margin: 0 0 10px 0;
 }
  

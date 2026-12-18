@@ -23,6 +23,27 @@
         </div>
         <img id="equipment-photo" width="200"> <!-- photo of the chosen item (maintenance.js shows/hides it) -->
         <p id="next-due"></p> <!-- maintenance.js shows the next service date here -->
+
+        <!-- EDIT / DELETE: hidden until you tap "Edit or delete this equipment" -->
+        <!-- details + summary = a built-in fold-out box, no JavaScript needed -->
+        <details>
+            <summary>Edit or delete this equipment</summary>
+            <div>
+                <label for="edit-name">Equipment name</label>
+                <input id="edit-name" type="text">
+            </div>
+            <div>
+                <label for="edit-model">Model number</label>
+                <input id="edit-model" type="text">
+            </div>
+            <div>
+                <label for="edit-date">Install date</label>
+                <input id="edit-date" type="date">
+            </div>
+            <button id="save-edit">Save changes</button>
+            <button id="delete-equipment">Delete this equipment</button>
+        </details>
+
         <!-- LOG A SERVICE -->
         <div>
             <label for="service-date">Service date</label>
@@ -40,7 +61,24 @@
             <label for="next-service">Next service due</label>
             <input id="next-service" type="date"> <!-- when it needs servicing again (optional) -->
         </div>
+        <!-- MORE DETAILS: optional extras, folded away until tapped -->
+        <details id="more-details">
+            <summary>More details (optional)</summary>
+            <div>
+                <label for="service-who">Who did it</label>
+                <input id="service-who" type="text"> <!-- company or person -->
+            </div>
+            <div>
+                <label for="service-parts">Parts used</label>
+                <input id="service-parts" type="text">
+            </div>
+            <div>
+                <label for="service-extra">Longer notes</label>
+                <textarea id="service-extra" rows="4"></textarea> <!-- a bigger box for lots of text -->
+            </div>
+        </details>
         <button id="save-service">Save Service Record</button>
+        <button id="cancel-edit-service">Cancel edit</button> <!-- only shows while editing a service -->
 
         <!-- HISTORY: maintenance.js fills this with one card per service -->
         <h2>Service history</h2>
@@ -58,10 +96,6 @@
         <div> 
             <button id="find-manual">Find user manual</button> <!-- Google PDF search -->
         </div>
-
-        <!-- DELETE: remove this piece of equipment and all its services -->
-        <h2>Remove equipment</h2>
-        <button id="delete-equipment">Delete this equipment</button>
 
         <!-- load the JavaScript last, so all the boxes above already exist -->
         <script src="maintenance.js"></script>

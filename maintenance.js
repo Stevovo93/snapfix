@@ -88,27 +88,68 @@ function showHistory() {
         const row = document.createElement("li"); // make a new card
         row.textContent = service.date + " - " + service.notes + " - cost: " + service.cost; // write the details
  
-        // a red Delete button on each service card
+        // the extra details, hidden until the card is tapped
+        const info = document.createElement("div");
+        info.className = "service-info"; // so styles.css can style it
+        info.style.display = "none"; // start hidden
+ 
+        // only list the details that were filled in
+        const lines = [];
+        if (service.next) {
+            lines.push("Next service due: " + service.next);
+        }
+        if (service.who) {
+            lines.push("Done by: " + service.who);
+        }
+        if (service.parts) {
+            lines.push("Parts used: " + service.parts);
+        }
+        if (service.extra) {
+            lines.push("Notes: " + service.extra);
+        }
+        if (lines.length === 0) {
+            lines.push("No more details for this service.");
+        }
+        const detailsText = document.createElement("p");
+        detailsText.textContent = lines.join("\n"); // "\n" = start a new line
+        info.appendChild(detailsText);
+ 
+        // a blue Edit button: puts this service back into the form above
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.className = "edit-service"; // so styles.css can make it blue
+        editButton.addEventListener("click", function(event) {
+            event.stopPropagation(); // don't let this tap also open/close the card
+            startEditService(index);
+        });
+        info.appendChild(editButton);
+ 
+        // a red Delete button
         const deleteButton = document.createElement("button"); // make a button
         deleteButton.textContent = "Delete"; // the words on the button
-        deleteButton.addEventListener("click", function() {
+        deleteButton.addEventListener("click", function(event) {
+            event.stopPropagation(); // don't let this tap also open/close the card
             if (!confirm("Delete this service record?")) {
                 return; // they pressed Cancel, so stop
             }
             chosen.services.splice(index, 1); // remove 1 service at this position
- 
-            // use the next date from the newest service that's left (or remove it)
-            const last = chosen.services[chosen.services.length - 1];
-            if (last && last.next) {
-                chosen.nextService = last.next;
-            } else {
-                delete chosen.nextService;
-            }
- 
+            updateNextService(chosen); // the reminder may have changed
             localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything
+            cancelEditService(); // in case this one was being edited
             showHistory(); // redraw the history
         });
-        row.appendChild(deleteButton); // put the button on the card
+        info.appendChild(deleteButton);
+ 
+        row.appendChild(info); // put the hidden details (and buttons) under the card text
+ 
+        // tap the card to show or hide the details
+        row.addEventListener("click", function() {
+            if (info.style.display === "none") {
+                info.style.display = "block"; // show
+            } else {
+                info.style.display = "none"; // hide
+            }
+        });
  
         historyArea.appendChild(row); // put the card on the page
     });
@@ -123,7 +164,69 @@ const serviceDateBox = document.getElementById("service-date"); // the "Service 
 const serviceNotesBox = document.getElementById("service-notes"); // the "Service notes" box
 const costBox = document.getElementById("cost"); // the "Cost" box
 const saveServiceButton = document.getElementById("save-service"); // the "Save Service Record" button
-const nextServiceBox = document.getElementById("next-service"); // the "Next service due" box 
+const nextServiceBox = document.getElementById("next-service"); // the "Next service due" box
+const moreDetails = document.getElementById("more-details"); // the "More details (optional)" fold-out
+const serviceWhoBox = document.getElementById("service-who"); // the "Who did it" box
+const servicePartsBox = document.getElementById("service-parts"); // the "Parts used" box
+const serviceExtraBox = document.getElementById("service-extra"); // the "Longer notes" box 
+ 
+// which service is being edited: -1 means "none, we're adding a new one"
+let editingIndex = -1;
+const cancelEditButton = document.getElementById("cancel-edit-service"); // the "Cancel edit" button
+ 
+// set the item's reminder from its newest service (or remove it)
+function updateNextService(chosen) {
+    const last = chosen.services[chosen.services.length - 1]; // the newest service
+    if (last && last.next) {
+        chosen.nextService = last.next;
+    } else {
+        delete chosen.nextService;
+    }
+}
+ 
+// empty the service form and put it back to "add new" mode
+function clearServiceForm() {
+    serviceDateBox.value = "";
+    serviceNotesBox.value = "";
+    costBox.value = "";
+    nextServiceBox.value = "";
+    serviceWhoBox.value = "";
+    servicePartsBox.value = "";
+    serviceExtraBox.value = "";
+    moreDetails.open = false; // fold the "More details" box closed again
+}
+ 
+// load a service into the form so it can be changed
+function startEditService(index) {
+    const chosen = equipmentlist[equipmentSelect.value];
+    const service = chosen.services[index];
+    editingIndex = index; // remember which one we're editing
+ 
+    serviceDateBox.value = service.date;
+    serviceNotesBox.value = service.notes;
+    costBox.value = service.cost;
+    nextServiceBox.value = service.next || ""; // || "" = use empty if it has none
+    serviceWhoBox.value = service.who || "";
+    servicePartsBox.value = service.parts || "";
+    serviceExtraBox.value = service.extra || "";
+    // open "More details" if any of the extras are filled in
+    moreDetails.open = Boolean(service.who || service.parts || service.extra);
+ 
+    saveServiceButton.textContent = "Update Service Record"; // so it's clear we're editing
+    cancelEditButton.style.display = "block"; // show the Cancel button
+    serviceDateBox.scrollIntoView({ behavior: "smooth", block: "center" }); // scroll up to the form
+}
+ 
+// stop editing and go back to "add new" mode
+function cancelEditService() {
+    editingIndex = -1;
+    clearServiceForm();
+    saveServiceButton.textContent = "Save Service Record";
+    cancelEditButton.style.display = "none"; // hide the Cancel button
+}
+ 
+cancelEditButton.addEventListener("click", cancelEditService);
+equipmentSelect.addEventListener("change", cancelEditService); // picking another item stops editing
  
 saveServiceButton.addEventListener("click", function(){
     // notes are required
@@ -145,31 +248,33 @@ saveServiceButton.addEventListener("click", function(){
         date: serviceDateBox.value,
         notes: serviceNotesBox.value,
         cost: costBox.value,
-        next: nextServiceBox.value // this service's next due date
+        next: nextServiceBox.value, // this service's next due date
+        who: serviceWhoBox.value, // who did it (optional)
+        parts: servicePartsBox.value, // parts used (optional)
+        extra: serviceExtraBox.value // longer notes (optional)
     };
  
     // the first time an item is serviced it has no services list yet, so make an empty one
     if (!chosen.services){
         chosen.services = [];
     }
-    chosen.services.push(service); // add this service to that item's list
  
-    // if a next service date was picked, remember it on the equipment
-    if (nextServiceBox.value !== "") {
-        chosen.nextService = nextServiceBox.value; // save the new due date
+    if (editingIndex === -1) {
+        chosen.services.push(service); // adding: put it on the end of the list
     } else {
-        delete chosen.nextService; // no new date, so remove the old reminder (it's been done)
+        chosen.services[editingIndex] = service; // editing: swap the old one for the new one
     }
  
-    localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything (as text)
-    alert("Service saved for " + chosen.name); // tell the user it worked
-    showHistory();   // show the new service straight away
+    updateNextService(chosen); // set the reminder from the newest service
  
-    // empty the boxes, ready for the next service
-    serviceDateBox.value = "";
-    serviceNotesBox.value = "";
-    costBox.value = "";
-    nextServiceBox.value = ""; // clear the next service box
+    localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything (as text)
+    if (editingIndex === -1) {
+        alert("Service saved for " + chosen.name); // tell the user it worked
+    } else {
+        alert("Service updated for " + chosen.name);
+    }
+    cancelEditService(); // empty the form and go back to "add new" mode
+    showHistory();   // show the change straight away
 });
  
  
@@ -214,7 +319,58 @@ manualButton.addEventListener("click", function(){
 });
  
  
-// ----- 8. "DELETE THIS EQUIPMENT" BUTTON -----
+// ----- 8. EDIT EQUIPMENT -----
+const editNameBox = document.getElementById("edit-name"); // the "Equipment name" edit box
+const editModelBox = document.getElementById("edit-model"); // the "Model number" edit box
+const editDateBox = document.getElementById("edit-date"); // the "Install date" edit box
+const saveEditButton = document.getElementById("save-edit"); // the "Save changes" button
+ 
+// put the chosen item's details into the edit boxes
+function fillEdit() {
+    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
+    if (!chosen) {
+        return; // no equipment, so nothing to fill in
+    }
+    editNameBox.value = chosen.name;
+    editModelBox.value = chosen.modelNumber;
+    editDateBox.value = chosen.installDate;
+}
+ 
+fillEdit(); // fill the boxes when the page opens
+equipmentSelect.addEventListener("change", fillEdit); // and again whenever a different item is picked
+ 
+saveEditButton.addEventListener("click", function(){
+    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
+    if (!chosen) {
+        alert("Please add some equipment first");
+        return;
+    }
+    // same rules as adding: name and install date are required
+    if (editNameBox.value === "") {
+        alert("Please enter the equipment name.");
+        return;
+    }
+    if (editDateBox.value === "") {
+        alert("Please enter the install date.");
+        return;
+    }
+ 
+    // change the details on the item
+    chosen.name = editNameBox.value;
+    chosen.modelNumber = editModelBox.value || "unknown"; // "unknown" if the model box is empty
+    chosen.installDate = editDateBox.value;
+ 
+    localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything
+ 
+    // update the words in the drop-down, so the new name shows straight away
+    const option = equipmentSelect.options[equipmentSelect.selectedIndex];
+    option.textContent = chosen.name + " (" + chosen.modelNumber + ")";
+ 
+    alert("Changes saved for " + chosen.name); // tell the user it worked
+});
+ 
+ 
+// ----- 9. "DELETE THIS EQUIPMENT" BUTTON -----
 const deleteEquipmentButton = document.getElementById("delete-equipment"); // the red Delete button
 deleteEquipmentButton.addEventListener("click", function(){
     const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
@@ -232,7 +388,7 @@ deleteEquipmentButton.addEventListener("click", function(){
 });
  
  
-// ----- 9. SWITCH ON OFFLINE MODE -----
+// ----- 10. SWITCH ON OFFLINE MODE -----
 // if this browser supports service workers, start sw.js
 // (sw.js keeps a copy of the app so it works with no signal)
 if ("serviceWorker" in navigator) {
