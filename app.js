@@ -290,5 +290,5 @@ setUpPhotoChoice();
 // (sw.js keeps a copy of the app so it works with no signal)
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
-}
+
  
