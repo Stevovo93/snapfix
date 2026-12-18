@@ -4,7 +4,7 @@ name: Check my code            # the name you'll see on GitHub
 on: push                       # WHEN to run: every time I push code
 
 jobs:
-  check:                       # one job, called "check"
+  check:                       # job 1, called "check" (looks for mistakes)
     runs-on: ubuntu-latest     # WHERE: a free computer that GitHub lends us
     steps:
       - name: Get my code
@@ -20,3 +20,26 @@ jobs:
           node --check app.js
           node --check maintenance.js
           node --check sw.js
+
+  deploy:                      # job 2, called "deploy" (publishes the site)
+    needs: check               # ONLY start if the "check" job passed
+    if: github.ref == 'refs/heads/main'   # only publish from the main branch
+    runs-on: ubuntu-latest
+    permissions:               # allow this job to publish to GitHub Pages
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages       # shows as "github-pages" on your repo page
+      url: ${{ steps.deployment.outputs.page_url }}   # the link to your live site
+    steps:
+      - name: Get my code
+        uses: actions/checkout@v4
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+      - name: Pack up the website files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .              # "." = everything in my repo
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
