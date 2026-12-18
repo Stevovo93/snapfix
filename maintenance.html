@@ -24,37 +24,53 @@
         <img id="equipment-photo" width="200"> <!-- photo of the chosen item (maintenance.js shows/hides it) -->
         <p id="next-due"></p> <!-- maintenance.js shows the next service date here -->
 
-        <!-- EDIT / DELETE: hidden until you tap "Edit or delete this equipment" -->
-        <!-- details + summary = a built-in fold-out box, no JavaScript needed -->
-        <details>
-            <summary>Edit or delete this equipment</summary>
+        <!-- EDIT: one panel that opens on the page (not a pop-up, so nothing typed gets lost) -->
+        <button id="open-edit" type="button">✎ Edit this equipment</button>
+        <div id="edit-panel">
             <div>
                 <label for="edit-name">Equipment name</label>
                 <input id="edit-name" type="text">
             </div>
-            <div>
-                <label for="edit-model">Model number</label>
-                <input id="edit-model" type="text">
-            </div>
-            <div>
-                <label for="edit-date">Install date</label>
-                <input id="edit-date" type="date">
+            <div class="two-boxes"> <!-- two boxes side by side -->
+                <div>
+                    <label for="edit-model">Model number</label>
+                    <input id="edit-model" type="text">
+                </div>
+                <div>
+                    <label for="edit-date">Install date</label>
+                    <input id="edit-date" type="date">
+                </div>
             </div>
             <div>
                 <label for="edit-property">Property / address</label>
                 <input id="edit-property" type="text">
             </div>
-            <div>
-                <label for="edit-unit">Unit / apartment</label>
-                <input id="edit-unit" type="text">
+            <div class="two-boxes">
+                <div>
+                    <label for="edit-unit">Unit</label>
+                    <input id="edit-unit" type="text">
+                </div>
+                <div>
+                    <label for="edit-room">Room</label>
+                    <input id="edit-room" type="text">
+                </div>
             </div>
             <div>
-                <label for="edit-room">Room</label>
-                <input id="edit-room" type="text">
+                <label for="edit-photo">Photo (choose a new one to change it)</label>
+                <img id="edit-photo-preview" width="80">
+                <input id="edit-photo" type="file" accept="image/*">
             </div>
-            <button id="save-edit">Save changes</button>
-            <button id="delete-equipment">Delete this equipment</button>
-        </details>
+            <!-- tick this when the old one was swapped for a new one -->
+            <label class="replace-check">
+                <input id="replace-check" type="checkbox">
+                <span><b>This is a new unit (replaced)</b><br>
+                <small>Keeps the old one's history under "Replaced units"</small></span>
+            </label>
+            <div class="two-boxes">
+                <button id="save-edit" type="button">Save</button>
+                <button id="delete-equipment" type="button">Delete</button>
+            </div>
+        </div>
 
         <!-- LOG A SERVICE -->
         <div>
@@ -78,20 +94,22 @@
         </div>
         <!-- MORE DETAILS: optional extras, folded away until tapped -->
         <details id="more-details">
-            <summary>More details (optional)</summary>
-            <div>
-                <label for="service-who">Who did it</label>
-                <input id="service-who" type="text"> <!-- company or person -->
-            </div>
-            <div>
-                <label for="service-parts">Parts used</label>
-                <input id="service-parts" type="text">
-            </div>
-            <div>
-                <label for="service-extra">Longer notes</label>
-                <div class="mic-row">
-                    <textarea id="service-extra" rows="4"></textarea> <!-- a bigger box for lots of text -->
-                    <button id="mic-extra" class="mic-button" type="button" aria-label="Speak"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <summary>+ More details (optional)</summary>
+            <div class="fold-panel"> <!-- the box that opens under the button -->
+                <div>
+                    <label for="service-who">Who did it</label>
+                    <input id="service-who" type="text"> <!-- company or person -->
+                </div>
+                <div>
+                    <label for="service-parts">Parts used</label>
+                    <input id="service-parts" type="text">
+                </div>
+                <div>
+                    <label for="service-extra">Longer notes</label>
+                    <div class="mic-row">
+                        <textarea id="service-extra" rows="4"></textarea> <!-- a bigger box for lots of text -->
+                        <button id="mic-extra" class="mic-button" type="button" aria-label="Speak"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                    </div>
                 </div>
             </div>
         </details>
@@ -101,6 +119,12 @@
         <!-- HISTORY: maintenance.js fills this with one card per service -->
         <h2>Service history</h2>
         <ul id="service-history"></ul>
+
+        <!-- OLD UNITS: the ones this item replaced (maintenance.js fills it, hidden if none) -->
+        <div id="replaced-area">
+            <h2>Replaced units</h2>
+            <ul id="replaced-list"></ul>
+        </div>
 
         <!-- HELP SECTION -->
         <h2>Need help?</h2>
@@ -116,6 +140,19 @@
         </div>
         <div> 
             <button id="find-manual">Find user manual</button> <!-- Google PDF search -->
+        </div>
+
+        <!-- DELETE POP-UP: sits on top of the page, hidden until Delete is tapped -->
+        <div id="delete-popup">
+            <div class="popup-box">
+                <h3 id="delete-title">Delete?</h3>
+                <p id="delete-text"></p>
+                <p class="popup-tip">Swapping it for a new one? Tick <b>"This is a new unit"</b> instead to keep its history.</p>
+                <div class="two-boxes">
+                    <button id="cancel-delete" type="button">Cancel</button>
+                    <button id="confirm-delete" type="button">Delete for good</button>
+                </div>
+            </div>
         </div>
 
         <!-- load the JavaScript last, so all the boxes above already exist -->

@@ -60,11 +60,13 @@ button {
  
 /* the page links, styled as outlined pill buttons */
 a {
-  display: inline-block;      /* lets it have padding like a button */
+  display: block;             /* full width, like the other buttons */
+  box-sizing: border-box;     /* include the padding in the width */
+  text-align: center;
   margin-bottom: 16px;
-  padding: 8px 14px;
-  border: 1px solid #3b82c4;  /* thin blue outline */
-  border-radius: 20px;        /* very round = pill shape */
+  padding: 12px;
+  border: 2px solid #3b82c4;  /* the same blue outline as "Edit this equipment" */
+  border-radius: 8px;
   color: #3b82c4;
   text-decoration: none;      /* no underline */
 }
@@ -161,38 +163,33 @@ input[type="file"]::file-selector-button {
   border: none;
 }
  
- 
-/* the "Save changes" button on the edit section: blue, full width */
-#save-edit {
-  width: 100%;
-  background-color: #1f4e79;
-  color: white;
-  border: none;
-}
- 
-/* the "Edit or delete this equipment" fold-out box */
+  
+/* fold-outs (More details, Location): no box around them any more */
 details {
-  margin-bottom: 16px;
-  padding: 12px;
-  border: 1px solid #88888855;
-  border-radius: 10px;
-}
- 
-/* the line you tap to open / close it */
-summary {
-  color: #3b82c4;
-  font-weight: bold;
-  cursor: pointer;
-}
- 
-/* a gap under the title when it is open */
-details[open] summary {
   margin-bottom: 14px;
 }
  
-/* a gap between Save changes and Delete */
-#delete-equipment {
-  margin-top: 10px;
+/* the line you tap: made to look like the "Edit this equipment" button */
+summary {
+  list-style: none;              /* hide the little triangle */
+  text-align: center;
+  padding: 12px;
+  border: 2px solid #3b82c4;
+  border-radius: 8px;
+  color: #3b82c4;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;                 /* hide the triangle on older Chrome / Safari too */
+}
+ 
+/* the box that opens under the button */
+.fold-panel {
+  margin-top: 12px;
+  margin-bottom: 0;
+  padding: 12px;
+  border: 1px solid #88888855;
+  border-radius: 10px;
 }
  
 /* the hidden service details that open when a service card is tapped */
@@ -269,5 +266,124 @@ details[open] summary {
 #search {
   margin-bottom: 12px;
   border-radius: 20px;   /* rounded, so it looks like a search bar */
+}
+ 
+/* the old units list: can be tapped to open */
+#replaced-list li {
+  cursor: pointer;
+}
+ 
+/* the "Edit this equipment" button: blue outline, full width */
+#open-edit {
+  width: 100%;
+  background-color: transparent;
+  color: #3b82c4;
+  border: 2px solid #3b82c4;
+  margin-bottom: 12px;
+}
+ 
+/* the edit panel: hidden until opened, then a card */
+#edit-panel {
+  display: none;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid #88888855;
+  border-radius: 10px;
+}
+ 
+/* two boxes (or buttons) side by side */
+.two-boxes {
+  display: flex;
+  gap: 8px;
+}
+.two-boxes > * {
+  flex: 1;          /* share the space equally */
+  margin-bottom: 0;
+}
+ 
+/* the small current photo in the edit panel */
+#edit-photo-preview {
+  display: block;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+ 
+/* the "This is a new unit" tick box row */
+.replace-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: normal;
+  background-color: #88888822;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.replace-check input {
+  width: 22px;      /* undo the full width that other boxes get */
+  height: 22px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.replace-check small {
+  opacity: 0.7;
+}
+ 
+/* Save (blue) and Delete (red) in the edit panel */
+#save-edit {
+  background-color: #1f4e79;
+  color: white;
+  border: none;
+}
+#delete-equipment {
+  background-color: #b03a2e;
+  color: white;
+  border: none;
+}
+ 
+/* the delete pop-up: a dark see-through layer over the whole screen */
+#delete-popup {
+  display: none;               /* hidden until Delete is tapped */
+  position: fixed;             /* stays put, covering the screen */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);  /* black, 70% see-through */
+  align-items: center;         /* box in the middle */
+  justify-content: center;
+  padding: 20px;
+  margin: 0;
+}
+ 
+/* the box inside the pop-up */
+.popup-box {
+  background-color: Canvas;    /* the page's own background colour (dark or light) */
+  border: 2px solid #b03a2e;
+  border-radius: 14px;
+  padding: 18px;
+  max-width: 400px;
+  width: 100%;
+  margin: 0;
+}
+.popup-box h3 {
+  margin-top: 0;
+}
+.popup-tip {
+  background-color: #88888822;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#cancel-delete {
+  background-color: transparent;
+  color: #3b82c4;
+  border: 2px solid #3b82c4;
+}
+#confirm-delete {
+  background-color: #b03a2e;
+  color: white;
+  border: none;
+  font-weight: bold;
 }
  

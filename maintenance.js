@@ -175,6 +175,57 @@ function showHistory() {
 }
  
 showHistory(); // show the history when the page opens
+ 
+ 
+// ----- 4b. SHOW THE UNITS THIS ITEM REPLACED -----
+const replacedArea = document.getElementById("replaced-area"); // the whole "Replaced units" part
+const replacedList = document.getElementById("replaced-list"); // the list inside it
+ 
+function showReplaced() {
+    replacedList.innerHTML = ""; // wipe the old list first
+    const chosen = equipmentlist[equipmentSelect.value];
+    // no item, or it never replaced anything: hide the whole part
+    if (!chosen || !chosen.replacedUnits || chosen.replacedUnits.length === 0) {
+        replacedArea.style.display = "none";
+        return;
+    }
+    replacedArea.style.display = "block";
+ 
+    // one card for every old unit
+    chosen.replacedUnits.forEach(function(old) {
+        const services = old.services || []; // its services (or an empty list)
+        const row = document.createElement("li");
+        row.textContent = old.name + " (" + old.modelNumber + ") - " + old.installDate +
+            " to " + old.replacedOn + " - " + services.length + " services";
+ 
+        // its service history, hidden until the card is tapped
+        const info = document.createElement("div");
+        info.className = "service-info"; // same look as the service details
+        info.style.display = "none";
+        const lines = [];
+        services.forEach(function(service) {
+            lines.push(service.date + " - " + service.notes + " - cost: " + service.cost);
+        });
+        if (lines.length === 0) {
+            lines.push("No services were logged for this unit.");
+        }
+        info.textContent = lines.join("\n");
+        row.appendChild(info);
+ 
+        // tap to show or hide
+        row.addEventListener("click", function() {
+            if (info.style.display === "none") {
+                info.style.display = "block";
+            } else {
+                info.style.display = "none";
+            }
+        });
+        replacedList.appendChild(row);
+    });
+}
+ 
+showReplaced(); // show them when the page opens
+equipmentSelect.addEventListener("change", showReplaced); // and again whenever a different item is picked
 equipmentSelect.addEventListener("change", showHistory); // and again whenever a different item is picked
  
  
@@ -338,14 +389,30 @@ manualButton.addEventListener("click", function(){
 });
  
  
-// ----- 8. EDIT EQUIPMENT -----
-const editNameBox = document.getElementById("edit-name"); // the "Equipment name" edit box
-const editModelBox = document.getElementById("edit-model"); // the "Model number" edit box
-const editDateBox = document.getElementById("edit-date"); // the "Install date" edit box
-const editPropertyBox = document.getElementById("edit-property"); // the location edit boxes
+// ----- 8. EDIT EQUIPMENT (one panel: edit, replace, delete) -----
+const openEditButton = document.getElementById("open-edit"); // the "Edit this equipment" button
+const editPanel = document.getElementById("edit-panel"); // the panel it opens
+const editNameBox = document.getElementById("edit-name");
+const editModelBox = document.getElementById("edit-model");
+const editDateBox = document.getElementById("edit-date");
+const editPropertyBox = document.getElementById("edit-property");
 const editUnitBox = document.getElementById("edit-unit");
 const editRoomBox = document.getElementById("edit-room");
-const saveEditButton = document.getElementById("save-edit"); // the "Save changes" button
+const editPhotoBox = document.getElementById("edit-photo");
+const editPhotoPreview = document.getElementById("edit-photo-preview");
+const replaceCheck = document.getElementById("replace-check"); // the "This is a new unit" tick box
+const saveEditButton = document.getElementById("save-edit");
+let editPhotoData = null; // null = "the photo wasn't changed"
+ 
+// open or close the panel
+openEditButton.addEventListener("click", function() {
+    if (editPanel.style.display === "block") {
+        editPanel.style.display = "none"; // close
+    } else {
+        fillEdit(); // fresh details every time it opens
+        editPanel.style.display = "block"; // open
+    }
+});
  
 // put the chosen item's details into the edit boxes
 function fillEdit() {
@@ -359,13 +426,49 @@ function fillEdit() {
     editPropertyBox.value = chosen.property || ""; // || "" = empty if it has none
     editUnitBox.value = chosen.unit || "";
     editRoomBox.value = chosen.room || "";
+    editPhotoBox.value = ""; // no new photo chosen yet
+    editPhotoData = null;
+    if (chosen.photo) {
+        editPhotoPreview.src = chosen.photo; // show the current photo small
+        editPhotoPreview.style.display = "block";
+    } else {
+        editPhotoPreview.style.display = "none";
+    }
+    replaceCheck.checked = false; // start un-ticked
 }
  
-fillEdit(); // fill the boxes when the page opens
-equipmentSelect.addEventListener("change", fillEdit); // and again whenever a different item is picked
+// picking another item closes the panel
+equipmentSelect.addEventListener("change", function() {
+    editPanel.style.display = "none";
+});
+ 
+// shrink a new photo (the same steps as on the main page)
+editPhotoBox.addEventListener("change", function() {
+    const file = editPhotoBox.files[0];
+    if (!file) {
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function() {
+        const picture = new Image();
+        picture.onload = function() {
+            const scale = Math.min(1, 400 / picture.width); // at most 400 pixels wide
+            const canvas = document.createElement("canvas");
+            canvas.width = picture.width * scale;
+            canvas.height = picture.height * scale;
+            canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+            editPhotoData = canvas.toDataURL("image/jpeg", 0.7);
+            editPhotoPreview.src = editPhotoData; // show the new photo
+            editPhotoPreview.style.display = "block";
+        };
+        picture.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+});
  
 saveEditButton.addEventListener("click", function(){
-    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
+    const index = equipmentSelect.value; // where the item sits in the list
+    const chosen = equipmentlist[index];
     if (!chosen) {
         alert("Please add some equipment first");
         return;
@@ -380,36 +483,92 @@ saveEditButton.addEventListener("click", function(){
         return;
     }
  
-    // change the details on the item
+    if (replaceCheck.checked) {
+        // REPLACED: the boxes describe the NEW unit, the old one is kept as history
+        if (editDateBox.value === chosen.installDate) {
+            alert("Please change the install date to the day the new one went in.");
+            return;
+        }
+        const oldUnit = {
+            name: chosen.name,
+            modelNumber: chosen.modelNumber,
+            installDate: chosen.installDate,
+            replacedOn: editDateBox.value, // replaced the day the new one went in
+            services: chosen.services || [],
+            photo: chosen.photo
+        };
+        const newItem = {
+            name: editNameBox.value,
+            modelNumber: editModelBox.value || "unknown",
+            installDate: editDateBox.value,
+            property: editPropertyBox.value,
+            unit: editUnitBox.value,
+            room: editRoomBox.value,
+            photo: editPhotoData || "", // a new photo, or none (the old photo was of the old one)
+            // keep any older replaced units too, and add this one to the end
+            replacedUnits: (chosen.replacedUnits || []).concat([oldUnit])
+        };
+        equipmentlist[index] = newItem; // the new one takes the old one's spot
+        localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist));
+        alert("Replaced. The old one's history is under Replaced units.");
+        window.location.hash = index; // reload on the same item, so everything shows the new one
+        window.location.reload();
+        return;
+    }
+ 
+    // NORMAL EDIT: change the details on the item
     chosen.name = editNameBox.value;
     chosen.modelNumber = editModelBox.value || "unknown"; // "unknown" if the model box is empty
     chosen.installDate = editDateBox.value;
     chosen.property = editPropertyBox.value;
     chosen.unit = editUnitBox.value;
     chosen.room = editRoomBox.value;
- 
+    if (editPhotoData !== null) {
+        chosen.photo = editPhotoData; // only change the photo if a new one was chosen
+    }
     localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save everything
  
-    // update the words in the drop-down, so the new name shows straight away
-    const option = equipmentSelect.options[equipmentSelect.selectedIndex];
-    option.textContent = optionText(chosen);
- 
-    alert("Changes saved for " + chosen.name); // tell the user it worked
+    // update the drop-down words and the photo straight away
+    equipmentSelect.options[equipmentSelect.selectedIndex].textContent = optionText(chosen);
+    showPhoto();
+    editPanel.style.display = "none"; // close the panel
+    alert("Changes saved for " + chosen.name);
 });
  
  
-// ----- 9. "DELETE THIS EQUIPMENT" BUTTON -----
-const deleteEquipmentButton = document.getElementById("delete-equipment"); // the red Delete button
+// ----- 9. DELETE POP-UP -----
+const deleteEquipmentButton = document.getElementById("delete-equipment"); // Delete in the edit panel
+const deletePopup = document.getElementById("delete-popup"); // the dark pop-up
+const deleteTitle = document.getElementById("delete-title");
+const deleteText = document.getElementById("delete-text");
+const cancelDeleteButton = document.getElementById("cancel-delete");
+const confirmDeleteButton = document.getElementById("confirm-delete");
+ 
+// open the pop-up, saying exactly what will be lost
 deleteEquipmentButton.addEventListener("click", function(){
-    const chosen = equipmentlist[equipmentSelect.value]; // the item picked in the drop-down
-    if(!chosen){
-        alert("There is no equipment to delete");
+    const chosen = equipmentlist[equipmentSelect.value];
+    if (!chosen) {
         return;
     }
-    // confirm() shows an OK / Cancel box. If they press Cancel, stop here.
-    if (!confirm("Delete " + chosen.name + " and its service history?")) {
-        return;
+    const count = (chosen.services || []).length; // how many services it has
+    deleteTitle.textContent = "Delete " + chosen.name + "?";
+    deleteText.textContent = "This removes it and all " + count + " service records. This can't be undone.";
+    deletePopup.style.display = "flex"; // show it
+});
+ 
+// close the pop-up without deleting
+function closeDeletePopup() {
+    deletePopup.style.display = "none";
+}
+cancelDeleteButton.addEventListener("click", closeDeletePopup);
+deletePopup.addEventListener("click", function(event) {
+    if (event.target === deletePopup) {
+        closeDeletePopup(); // tapped the dark part around the box
     }
+});
+ 
+// really delete
+confirmDeleteButton.addEventListener("click", function(){
     equipmentlist.splice(equipmentSelect.value, 1); // remove 1 item at the chosen position
     localStorage.setItem("equipmentlist", JSON.stringify(equipmentlist)); // save the shorter list
     window.location.href = "index.html"; // go back to the main page

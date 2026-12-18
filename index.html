@@ -32,20 +32,22 @@
             <label for="install-date">Install date</label>
             <input id="install-date" type="date"> <!-- date picker -->
         </div>
-        <!-- LOCATION: optional, folded away like "More details" -->
+        <!-- LOCATION: optional, opens under a button like "Edit this equipment" -->
         <details id="location-details">
-            <summary>Location (optional)</summary>
-            <div>
-                <label for="property">Property / address</label>
-                <input id="property" type="text"> <!-- e.g. 123 Main Street -->
-            </div>
-            <div>
-                <label for="unit">Unit / apartment</label>
-                <input id="unit" type="text"> <!-- e.g. 1C -->
-            </div>
-            <div>
-                <label for="room">Room</label>
-                <input id="room" type="text"> <!-- e.g. Kitchen -->
+            <summary>+ Location (optional)</summary>
+            <div class="fold-panel"> <!-- the box that opens under the button -->
+                <div>
+                    <label for="property">Property / address</label>
+                    <input id="property" type="text"> <!-- e.g. 123 Main Street -->
+                </div>
+                <div>
+                    <label for="unit">Unit / apartment</label>
+                    <input id="unit" type="text"> <!-- e.g. 1C -->
+                </div>
+                <div>
+                    <label for="room">Room</label>
+                    <input id="room" type="text"> <!-- e.g. Kitchen -->
+                </div>
             </div>
         </details>
         <div>
