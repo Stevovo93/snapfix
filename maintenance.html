@@ -51,7 +51,10 @@
         </div>
         <div>
             <label for="service-notes">Service notes</label>
-            <input id="service-notes" type="text"> <!-- what was done (required) -->
+            <div class="mic-row"> <!-- box and mic button side by side -->
+                <input id="service-notes" type="text"> <!-- what was done (required) -->
+                <button id="mic-notes" class="mic-button" type="button" aria-label="Speak"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
         </div>
         <div>
             <label for="cost">Cost</label>
@@ -74,7 +77,10 @@
             </div>
             <div>
                 <label for="service-extra">Longer notes</label>
-                <textarea id="service-extra" rows="4"></textarea> <!-- a bigger box for lots of text -->
+                <div class="mic-row">
+                    <textarea id="service-extra" rows="4"></textarea> <!-- a bigger box for lots of text -->
+                    <button id="mic-extra" class="mic-button" type="button" aria-label="Speak"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                </div>
             </div>
         </details>
         <button id="save-service">Save Service Record</button>
@@ -88,7 +94,10 @@
         <h2>Need help?</h2>
         <div>
             <label for="problem">What is the problem?</label>
-            <input id="problem" type="text"> <!-- e.g. "not draining" -->
+            <div class="mic-row">
+                <input id="problem" type="text"> <!-- e.g. "not draining" -->
+                <button id="mic-problem" class="mic-button" type="button" aria-label="Speak"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
         </div>
         <div>
             <button id="find-videos">Find a fix</button> <!-- Google search (id kept from the old YouTube version) -->

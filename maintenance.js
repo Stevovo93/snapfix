@@ -388,7 +388,67 @@ deleteEquipmentButton.addEventListener("click", function(){
 });
  
  
-// ----- 10. SWITCH ON OFFLINE MODE -----
+// ----- 10. MICROPHONE BUTTONS (talk instead of type) -----
+// The browser listens and turns your words into text. Nothing is recorded or saved.
+// Chrome calls it "webkitSpeechRecognition", other browsers "SpeechRecognition".
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+ 
+// make one mic button fill in one box
+function addMic(buttonId, boxId) {
+    const micButton = document.getElementById(buttonId);
+    const box = document.getElementById(boxId);
+ 
+    // this browser can't do voice typing, so hide the button
+    if (!SpeechRecognition) {
+        micButton.style.display = "none";
+        return;
+    }
+ 
+    micButton.addEventListener("click", function() {
+        const listener = new SpeechRecognition(); // a new "ear"
+        listener.lang = navigator.language || "en-US"; // listen in the phone's language
+ 
+        // remember what was already in the box before we started listening
+        const startText = box.value;
+ 
+        // when it has understood what was said.
+        // Some phones send this SEVERAL times while you talk ("Test", then "Test one"),
+        // so we always rebuild the box from startText instead of adding on each time.
+        listener.onresult = function(event) {
+            const latest = event.results[event.results.length - 1]; // the newest result
+            const words = latest[0].transcript.trim(); // the words it heard (trim = cut spaces off the ends)
+            if (startText === "") {
+                box.value = words; // box was empty: just the words
+            } else {
+                box.value = startText + " " + words; // box had text: old text + the words
+            }
+        };
+ 
+        // if something goes wrong, explain it in plain words
+        listener.onerror = function(event) {
+            if (event.error === "not-allowed") {
+                alert("Please allow the microphone for Snap and Fix to use voice typing.");
+            } else if (event.error === "network") {
+                alert("Voice typing needs an internet connection.");
+            }
+        };
+ 
+        // when it stops listening, put the button back to normal
+        listener.onend = function() {
+            micButton.classList.remove("listening");
+        };
+ 
+        micButton.classList.add("listening"); // turn the button red while listening
+        listener.start(); // start listening
+    });
+}
+ 
+addMic("mic-notes", "service-notes"); // the Service notes box
+addMic("mic-extra", "service-extra"); // the Longer notes box
+addMic("mic-problem", "problem"); // the "What is the problem?" box
+ 
+ 
+// ----- 11. SWITCH ON OFFLINE MODE -----
 // if this browser supports service workers, start sw.js
 // (sw.js keeps a copy of the app so it works with no signal)
 if ("serviceWorker" in navigator) {

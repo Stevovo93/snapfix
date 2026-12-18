@@ -230,3 +230,37 @@ details[open] summary {
   margin: 0 0 10px 0;
 }
  
+/* a box with a mic button next to it */
+.mic-row {
+  display: flex;          /* put them side by side */
+  gap: 8px;               /* small gap between them */
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+ 
+/* the box takes up all the space the button doesn't */
+.mic-row input, .mic-row textarea {
+  flex: 1;
+}
+ 
+/* the mic button: a small yellow tag, like the Snap button */
+.mic-button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 12px 24px 24px 12px;   /* the same tag shape as Snap */
+  background-color: #ffcc1f;            /* safety yellow */
+  color: #1b1d1a;                       /* the microphone drawing uses this colour */
+  display: flex;                        /* centre the microphone in the button */
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;                       /* never squash the button */
+}
+ 
+/* while it's listening: red with a white microphone, so you know it's on */
+.mic-button.listening {
+  background-color: #b03a2e;
+  color: white;
+}
+ 
