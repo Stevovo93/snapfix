@@ -9,5 +9,14 @@ jobs:
     steps:
       - name: Get my code
         uses: actions/checkout@v4    # copy my repo onto the robot's computer
-      - name: Say hello
-        run: echo "Hello from the robot! My files are:" && ls   # print a message and list my files
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4  # a ready-made step that installs Node.js
+        with:
+          node-version: 20           # which version of Node to install
+
+      - name: Check JavaScript for mistakes
+        run: |
+          node --check app.js
+          node --check maintenance.js
+          node --check sw.js
